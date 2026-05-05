@@ -3,6 +3,7 @@ import { resolve } from "node:path";
 import {
   type Block,
   cell,
+  field,
   footnote,
   heading1,
   heading2,
@@ -13,6 +14,9 @@ import {
   paragraph,
   row,
   table,
+  tableOfAppendices,
+  tableOfFigures,
+  tableOfTables,
   text,
   toc,
   type DocxLayout,
@@ -218,6 +222,18 @@ function rtlCell(value: string, bold = false) {
   );
 }
 
+function caption(label: string, title: string): Paragraph {
+  return {
+    ...rightParagraph(
+      text(`${label} `, { bold: true }),
+      field(` SEQ ${label} \\* ARABIC `, "1"),
+      text(`: ${title}`),
+    ),
+    spacingBefore: 80,
+    spacingAfter: 80,
+  };
+}
+
 const coverPage: Block[] = [
   centeredParagraph(text("الجمهورية الجزائرية الديمقراطية الشعبية", { bold: true, fontSize: 16 })),
   centeredParagraph(text("وزارة التعليم العالي والبحث العلمي", { bold: true, fontSize: 15 })),
@@ -340,6 +356,7 @@ const chapterOne: Block[] = [
     arabicFootnote("لا يُقصد بمؤشرات الجودة الحكم النهائي على المؤسسة، بل توفير بيانات تساعد على التحسين المستمر."),
   ),
   thesisHeading2("جدول توضيحي"),
+  caption("جدول", "الأدوات الرقمية الجامعية وأثرها المتوقع على جودة التعليم"),
   table(
     [
       {
@@ -352,6 +369,8 @@ const chapterOne: Block[] = [
     ],
     { widthPercent: 100, alignment: "right", rtl: true },
   ),
+  caption("شكل", "نموذج تخطيطي لتدفق المعرفة في البيئة الجامعية الرقمية"),
+  body("[يوضع هنا الشكل التوضيحي المرفق بالمذكرة عند توفر دعم الصور.]"),
 ];
 
 const chapterTwo: Block[] = [
@@ -373,6 +392,7 @@ const chapterTwo: Block[] = [
   ),
   thesisHeading2("المبحث الثاني: مؤشرات مقارنة"),
   body("يبين الجدول الآتي مثالًا مبسطًا لكيفية قراءة أثر التحول الرقمي على بعض المؤشرات الأكاديمية داخل مؤسسة جامعية افتراضية."),
+  caption("جدول", "مقارنة بين المؤشرات الأكاديمية قبل التوظيف الرقمي وبعده"),
   table(
     [
       {
@@ -406,6 +426,7 @@ const chapterThree: Block[] = [
   body("لا يمكن أن يتحقق التحول الرقمي بمجرد اقتناء الأدوات؛ بل يحتاج إلى رؤية مؤسسية، ومتابعة، وتقييم دوري لنتائج التنفيذ."),
   thesisHeading2("المبحث الثاني: آفاق التطوير"),
   thesisHeading3("المطلب الأول: مقترحات تنفيذية"),
+  caption("جدول", "التحديات الرقمية في الجامعة والإجراءات المقترحة لمعالجتها"),
   table(
     [
       {
@@ -440,6 +461,47 @@ const tocPage: Block[] = [
     alignment: "right",
     placeholderText: "سيظهر هذا الفهرس تلقائيًا عند فتح الملف وتحديث الحقول في Microsoft Word.",
   }),
+];
+
+const listOfTablesPage: Block[] = [
+  rightParagraph("تجمع هذه القائمة عناوين الجداول المدرجة في المذكرة وفق ترتيب ورودها."),
+  tableOfTables({
+    title: "قائمة الجداول",
+    captionLabel: "جدول",
+    rtl: true,
+    alignment: "right",
+    placeholderText: "ستظهر قائمة الجداول تلقائيًا عند فتح الملف وتحديث الحقول في Microsoft Word.",
+  }),
+];
+
+const listOfFiguresPage: Block[] = [
+  rightParagraph("تجمع هذه القائمة عناوين الأشكال المدرجة في المذكرة وفق ترتيب ورودها."),
+  tableOfFigures({
+    title: "قائمة الأشكال",
+    captionLabel: "شكل",
+    rtl: true,
+    alignment: "right",
+    placeholderText: "ستظهر قائمة الأشكال تلقائيًا عند فتح الملف وتحديث الحقول في Microsoft Word.",
+  }),
+];
+
+const listOfAppendicesPage: Block[] = [
+  rightParagraph("تجمع هذه القائمة عناوين الملاحق المرفقة بالمذكرة وفق ترتيب ورودها."),
+  tableOfAppendices({
+    title: "قائمة الملاحق",
+    captionLabel: "ملحق",
+    rtl: true,
+    alignment: "right",
+    placeholderText: "ستظهر قائمة الملاحق تلقائيًا عند فتح الملف وتحديث الحقول في Microsoft Word.",
+  }),
+];
+
+const appendicesPage: Block[] = [
+  thesisHeading1("الملاحق"),
+  caption("ملحق", "نموذج استبيان رضا الطلبة عن المنصات الجامعية الرقمية"),
+  body("يقيس هذا الاستبيان مدى رضا الطلبة عن المنصات الجامعية الرقمية المستخدمة في التدريس والمتابعة والتقويم."),
+  caption("ملحق", "دليل المقابلة المنظمة مع المسؤولين البيداغوجيين"),
+  body("يستهدف الدليل جمع آراء المسؤولين البيداغوجيين حول واقع التحول الرقمي في الجامعة وأبرز التحديات التنظيمية."),
 ];
 
 const abstractPage: Block[] = [
@@ -487,6 +549,18 @@ const sections: DocxSection[] = [
     pageNumbering: { format: "decimal" },
   }),
   section("الفهرس", tocPage, {
+    pageNumbering: { format: "decimal" },
+  }),
+  section("قائمة الجداول", listOfTablesPage, {
+    pageNumbering: { format: "decimal" },
+  }),
+  section("قائمة الأشكال", listOfFiguresPage, {
+    pageNumbering: { format: "decimal" },
+  }),
+  section("قائمة الملاحق", listOfAppendicesPage, {
+    pageNumbering: { format: "decimal" },
+  }),
+  section("الملاحق", appendicesPage, {
     pageNumbering: { format: "decimal" },
   }),
   section("الملخص", abstractPage, {
