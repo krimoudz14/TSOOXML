@@ -825,7 +825,11 @@ function buildToc(block: TocBlock, context: RenderContext): XmlNode[] {
     );
   }
 
+  const captionLabel = block.captionLabel?.trim();
   const levels = block.levels ?? "1-3";
+  const instruction = captionLabel
+    ? ` TOC \\h \\z \\c "${escapeFieldArgument(captionLabel)}" `
+    : ` TOC \\o "${levels}" \\h \\z \\u `;
   const placeholderText =
     block.placeholderText ??
     (block.rtl
@@ -850,7 +854,7 @@ function buildToc(block: TocBlock, context: RenderContext): XmlNode[] {
       ...(paragraphProperties.length > 0 ? [xml("w:pPr", undefined, paragraphProperties)] : []),
       xml("w:r", undefined, [xml("w:fldChar", { "w:fldCharType": "begin" })]),
       xml("w:r", undefined, [
-        xml("w:instrText", { "xml:space": "preserve" }, [` TOC \\o "${levels}" \\h \\z \\u `]),
+        xml("w:instrText", { "xml:space": "preserve" }, [instruction]),
       ]),
       xml("w:r", undefined, [xml("w:fldChar", { "w:fldCharType": "separate" })]),
       xml("w:r", undefined, [
@@ -1533,6 +1537,10 @@ function mapSectionBreakType(breakType: DocxSection["breakType"]): string {
 
 function percentToFiftieths(percent: number): number {
   return Math.round(percent * 50);
+}
+
+function escapeFieldArgument(value: string): string {
+  return value.replace(/\\/g, "\\\\").replace(/"/g, '\\"');
 }
 
 function normalizeHexColor(color: string): string {

@@ -28,6 +28,7 @@ It does not try to cover SpreadsheetML, PresentationML, VML, or transitional mig
 - header and footer parts
 - page number and total pages fields
 - table of contents field
+- list of figures, list of tables, and list of appendices fields (`tableOfFigures`, `tableOfTables`, `tableOfAppendices`)
 - page margins and orientation
 
 See [docs/feature-matrix.md](docs/feature-matrix.md) for a Word-tab-oriented support matrix.

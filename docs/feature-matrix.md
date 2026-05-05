@@ -245,9 +245,9 @@ Status meanings:
 
 | Feature | Status | Notes |
 | --- | --- | --- |
-| Insert Caption | Planned | caption helper not implemented |
-| Table of Figures | Planned | depends on captions and fields |
-| Update Table | Partial | field-based once implemented |
+| Insert Caption | Composable | combine `field(" SEQ <Label> \\* ARABIC ")` with surrounding text |
+| Table of Figures | Implemented | `tableOfFigures()`, `tableOfTables()`, `tableOfAppendices()` emit `TOC \\c "<label>"` fields |
+| Update Table | Partial | field-based, populated when Word updates fields |
 | Cross-reference | Planned | bookmark/field helper not implemented |
 
 ### Index

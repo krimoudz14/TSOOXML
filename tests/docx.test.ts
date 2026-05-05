@@ -16,6 +16,9 @@ import {
   paragraph,
   row,
   table,
+  tableOfAppendices,
+  tableOfFigures,
+  tableOfTables,
   text,
   toc,
   totalPages,
@@ -252,4 +255,33 @@ test("multi-section documents emit per-section headers, page numbering formats, 
   assert.match(relationshipsXml, /relationships\/header/);
   assert.match(relationshipsXml, /relationships\/footer/);
   assert.match(relationshipsXml, /relationships\/footnotes/);
+});
+
+test("caption-based TOC helpers emit Word \\c-filtered field instructions", async () => {
+  const buffer = await createDocx({
+    title: "Lists Document",
+    creator: "Test Runner",
+    blocks: [
+      tableOfTables({ title: "List of Tables", captionLabel: "Table" }),
+      tableOfFigures({ title: "List of Figures" }),
+      tableOfAppendices({
+        title: "قائمة الملاحق",
+        captionLabel: "ملحق",
+        rtl: true,
+        alignment: "right",
+      }),
+    ],
+  });
+
+  const zip = await JSZip.loadAsync(buffer);
+  const documentXml = await zip.file("word/document.xml")?.async("string");
+
+  assert.ok(documentXml);
+  assert.match(documentXml, /TOC \\h \\z \\c "Table"/);
+  assert.match(documentXml, /TOC \\h \\z \\c "Figure"/);
+  assert.match(documentXml, /TOC \\h \\z \\c "ملحق"/);
+  assert.match(documentXml, /List of Tables/);
+  assert.match(documentXml, /List of Figures/);
+  assert.match(documentXml, /قائمة الملاحق/);
+  assert.doesNotMatch(documentXml, /TOC \\o "1-3"/);
 });

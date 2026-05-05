@@ -100,6 +100,7 @@ export interface TocBlock {
   readonly type: "toc";
   readonly title?: string;
   readonly levels?: string;
+  readonly captionLabel?: string;
   readonly placeholderText?: string;
   readonly rtl?: boolean;
   readonly alignment?: Alignment;
@@ -273,6 +274,37 @@ export function toc(options?: {
     ...(options?.rtl !== undefined ? { rtl: options.rtl } : {}),
     ...(options?.alignment ? { alignment: options.alignment } : {}),
   };
+}
+
+interface CaptionedTocOptions {
+  title?: string;
+  captionLabel?: string;
+  placeholderText?: string;
+  rtl?: boolean;
+  alignment?: Alignment;
+}
+
+function captionedToc(defaultLabel: string, options?: CaptionedTocOptions): TocBlock {
+  return {
+    type: "toc",
+    captionLabel: options?.captionLabel ?? defaultLabel,
+    ...(options?.title ? { title: options.title } : {}),
+    ...(options?.placeholderText ? { placeholderText: options.placeholderText } : {}),
+    ...(options?.rtl !== undefined ? { rtl: options.rtl } : {}),
+    ...(options?.alignment ? { alignment: options.alignment } : {}),
+  };
+}
+
+export function tableOfFigures(options?: CaptionedTocOptions): TocBlock {
+  return captionedToc("Figure", options);
+}
+
+export function tableOfTables(options?: CaptionedTocOptions): TocBlock {
+  return captionedToc("Table", options);
+}
+
+export function tableOfAppendices(options?: CaptionedTocOptions): TocBlock {
+  return captionedToc("Appendix", options);
 }
 
 export function footnote(...runs: Array<TextRun | HyperlinkRun | FieldRun | string>): FootnoteRun {
